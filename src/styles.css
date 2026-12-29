@@ -1,0 +1,653 @@
+:root {
+  color-scheme: dark;
+  --cream: #fff3e0;
+  --soft: #f3d3bb;
+  --red: #d8201a;
+  --amber: #ffc45c;
+  --night: 38 18 34; /* the plum of the evening sky, for shades */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #6b3a44;
+  color: var(--cream);
+  font: 500 18px/1.35 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+canvas {
+  touch-action: none;
+}
+
+h1,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+h1 {
+  font: italic 700 clamp(40px, min(8vw, 12vh), 92px)/0.95 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  text-wrap: balance;
+}
+
+button {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 4px;
+  background: rgb(var(--night) / 0.72);
+  color: var(--cream);
+  font: 600 20px/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  cursor: pointer;
+}
+button:hover {
+  background: rgb(var(--night) / 0.95);
+}
+button.main {
+  background: var(--red);
+  color: #fff;
+}
+button.main:hover {
+  background: #f0322a;
+}
+button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+button:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+
+/* ---- start, pause and finish screens ---- */
+
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: safe center;
+  gap: 18px;
+  padding: 32px clamp(20px, 6vw, 88px);
+  overflow-y: auto;
+  background: linear-gradient(90deg, rgb(var(--night) / 0.88), rgb(var(--night) / 0.66) 38%, transparent 78%);
+}
+.lead {
+  font-size: 23px;
+  color: var(--soft);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.menu .main {
+  min-height: 60px;
+  padding: 0 38px;
+  font-size: 26px;
+}
+
+/* ---- weather buttons ---- */
+
+.weather p {
+  margin-bottom: 8px;
+  color: var(--soft);
+}
+.weather div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.weather button {
+  min-height: 44px;
+  padding: 0 16px;
+  background: rgb(255 243 224 / 0.14);
+  font-size: 19px;
+}
+.weather button:hover {
+  background: rgb(255 243 224 / 0.26);
+}
+.weather button[aria-pressed='true'] {
+  background: var(--amber);
+  color: #2a1524;
+}
+
+/* ---- levels ---- */
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 176px));
+  gap: 10px;
+  width: 100%;
+}
+.levels button {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  background: rgb(var(--night) / 0.7);
+  text-align: left;
+}
+.levels button:hover:enabled:not([aria-pressed='true']) {
+  background: rgb(var(--night) / 0.95);
+}
+.levels button[aria-pressed='true'] {
+  background: var(--amber);
+  color: #2a1524;
+}
+.levels button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.levels svg {
+  width: 100%;
+  height: 74px;
+}
+.levels path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 26;
+  stroke-linejoin: round;
+}
+.levels b {
+  font-weight: 600;
+}
+.levels small {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+/* ---- controls and graphics ---- */
+
+.tabs {
+  display: flex;
+  gap: 22px;
+}
+.tabs button {
+  min-height: 44px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--soft);
+}
+.tabs button[aria-pressed='true'] {
+  color: var(--cream);
+  box-shadow: inset 0 -3px var(--amber);
+}
+.graphics {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+.graphics p {
+  color: var(--soft);
+}
+.switches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 236px));
+  gap: 2px 18px;
+}
+.switches button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0;
+  background: none;
+  font-size: 19px;
+  text-align: left;
+}
+.switches small {
+  color: var(--soft);
+  font-size: 16px;
+  font-weight: 500;
+}
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 19px;
+}
+.volume input {
+  width: min(260px, 50vw);
+  height: 32px;
+  accent-color: var(--amber);
+}
+.freezes {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.freezes pre {
+  max-width: 100%;
+  margin: 0;
+  color: var(--soft);
+  font: inherit;
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.knob {
+  flex: none;
+  width: 40px;
+  height: 22px;
+  border-radius: 11px;
+  background: radial-gradient(circle at 11px 50%, var(--cream) 7px, transparent 8px) rgb(255 243 224 / 0.25);
+}
+[aria-checked='true'] .knob {
+  background: radial-gradient(circle at 29px 50%, #2a1524 7px, transparent 8px) var(--amber);
+}
+
+.controls {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+.controls div {
+  display: grid;
+  grid-template-columns: 178px auto;
+  align-items: center;
+}
+.controls dd {
+  white-space: nowrap;
+}
+.controls dt {
+  display: flex;
+  gap: 5px;
+}
+kbd {
+  min-width: 30px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgb(255 243 224 / 0.16);
+  font: 600 17px/1.35 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  text-align: center;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+}
+th {
+  font-weight: 500;
+  font-size: 17px;
+  color: var(--soft);
+}
+th,
+td {
+  padding: 7px 26px 7px 0;
+  text-align: left;
+  white-space: nowrap;
+}
+tbody tr {
+  border-top: 1px solid rgb(255 243 224 / 0.18);
+}
+tr.you td {
+  color: var(--amber);
+  font-weight: 600;
+}
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 10px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgb(255 243 224 / 0.4);
+}
+
+@media (min-width: 1000px) {
+  .switches {
+    grid-template-columns: repeat(3, 244px);
+  }
+}
+
+/* ---- during the race ---- */
+
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+/* Keep this cheap: no soft shadows, no filters, no animation. On some computers drawing a big letter
+   with a blur takes a quarter of a second, and the game stands still for that long. */
+.hud > * {
+  position: absolute;
+  contain: layout paint style;
+}
+.position,
+.times,
+.dials {
+  padding: 14px 18px;
+  border-radius: 6px;
+  background: rgb(var(--night) / 0.62);
+}
+
+.position {
+  top: 16px;
+  left: 20px;
+}
+.place {
+  font: italic 700 92px/0.85 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+.place sup {
+  font-size: 0.42em;
+  vertical-align: 0.95em;
+  line-height: 0;
+}
+.place small {
+  margin-left: 8px;
+  font: 500 24px/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+.lap {
+  margin-top: 12px;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.grip {
+  margin-top: 2px;
+  font-size: 20px;
+}
+.stats {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 4px;
+  background: rgb(var(--night) / 0.8);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.times {
+  top: 16px;
+  right: 20px;
+  width: 222px;
+  text-align: right;
+}
+.digit {
+  display: inline-block;
+  width: 0.47em;
+  text-align: center;
+}
+.clock {
+  font: 600 44px/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+.times dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: end;
+  gap: 2px 12px;
+  margin-top: 8px;
+  font-size: 20px;
+  white-space: nowrap;
+}
+.pause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 48px;
+  margin-top: 12px;
+  padding: 0;
+  pointer-events: auto;
+}
+.pause span {
+  width: 5px;
+  height: 18px;
+  background: var(--cream);
+}
+
+.map {
+  left: 24px;
+  bottom: 24px;
+  width: clamp(150px, 25vw, 330px);
+}
+.map svg {
+  display: block;
+  width: 100%;
+}
+.map path {
+  fill: none;
+  stroke-linejoin: round;
+}
+.road-edge {
+  stroke: var(--cream);
+  stroke-width: 28;
+}
+.road {
+  stroke: #3a2333;
+  stroke-width: 18;
+}
+.start {
+  stroke: var(--cream);
+  stroke-width: 9;
+}
+/* Moving a layer costs nothing, redrawing the map would. */
+.dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px;
+  border: 1.5px solid #2a1524;
+  border-radius: 50%;
+  will-change: transform;
+}
+.dot.you {
+  width: 15px;
+  height: 15px;
+  margin: -7.5px;
+  border: 2px solid #fff;
+}
+
+.dials {
+  right: 20px;
+  bottom: 20px;
+  width: 258px;
+  text-align: right;
+}
+.nitro {
+  margin-bottom: 20px;
+}
+.nitro p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font: italic 700 28px/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+.nitro small {
+  font: 500 20px/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+.nitro .bar {
+  height: 14px;
+}
+.nitro .bar div {
+  background: #35b8ff;
+}
+.nitro.boosting .bar div {
+  background: #fff;
+}
+.nitro.leaking .bar div {
+  background: #ff6a4a;
+}
+.speed p {
+  font: italic 700 84px/0.85 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+.speed small {
+  margin-left: 8px;
+  font: 500 24px/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+.bar {
+  height: 8px;
+  margin-top: 12px;
+  border-radius: 2px;
+  background: rgb(var(--night) / 0.55);
+  overflow: hidden;
+}
+.bar div {
+  height: 100%;
+  background: var(--amber);
+  transform-origin: left;
+}
+
+.message {
+  top: 24%;
+  left: 50%;
+  width: min(560px, 90vw);
+  margin-left: calc(min(560px, 90vw) / -2);
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: rgb(var(--night) / 0.62);
+  font-size: 28px;
+  font-weight: 600;
+  text-align: center;
+}
+.message[data-kind='none'] {
+  visibility: hidden;
+}
+.message[data-kind='warning'] {
+  background: var(--red);
+  color: #fff;
+}
+.message[data-kind='count'] {
+  background: none;
+  font: italic 700 120px/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+
+.touch {
+  display: none;
+}
+
+/* ---- phones and tablets ---- */
+
+@media (pointer: coarse) {
+  .controls {
+    display: none;
+  }
+  .switches button {
+    min-height: 44px;
+  }
+  .touch {
+    position: fixed;
+    inset: auto 0 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 16px 22px;
+    pointer-events: none;
+  }
+  .touch div {
+    display: flex;
+    gap: 12px;
+  }
+  .touch div:last-child {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: 164px;
+  }
+  .touch div:first-child {
+    align-self: flex-end;
+  }
+  .touch button {
+    width: 76px;
+    height: 76px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 24px;
+    touch-action: none;
+    pointer-events: auto;
+    -webkit-touch-callout: none;
+  }
+  .map {
+    top: 190px;
+    bottom: auto;
+    left: 22px;
+    width: 132px;
+  }
+  .dials {
+    bottom: 206px;
+    width: 130px;
+  }
+  .nitro small {
+    display: none;
+  }
+}
+
+@media (max-width: 640px), (max-height: 480px) {
+  .position {
+    left: 20px;
+  }
+  .times {
+    right: 20px;
+    width: 178px;
+  }
+  .place {
+    font-size: 64px;
+  }
+  .place small,
+  .lap {
+    font-size: 20px;
+  }
+  .clock {
+    font-size: 30px;
+  }
+  .times dl {
+    font-size: 17px;
+  }
+  .dials {
+    right: 20px;
+  }
+  .dials {
+    width: 158px;
+    padding: 10px 12px;
+  }
+  .speed p {
+    font-size: 46px;
+  }
+  .speed small {
+    margin-left: 4px;
+    font-size: 18px;
+  }
+  .screen {
+    justify-content: safe center;
+    background: linear-gradient(0deg, rgb(var(--night) / 0.9), rgb(var(--night) / 0.55));
+  }
+  .lead {
+    font-size: 20px;
+  }
+  .switches {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .levels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .levels svg {
+    height: 56px;
+  }
+  table {
+    font-size: 18px;
+  }
+  th,
+  td {
+    padding-right: 14px;
+  }
+}
+

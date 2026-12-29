@@ -22,6 +22,47 @@ The game opens in your browser and reloads when you save a file.
 | `npm run build` | Type-checks and builds the game into `dist/` |
 | `npm run preview` | Plays the built version |
 
+## Install on a phone
+
+Two ways to put the game on a phone.
+
+### Android (APK)
+
+A ready-made debug build is in `apk/sunset-circuit-debug.apk`. Install it with:
+
+```bash
+adb install -r apk/sunset-circuit-debug.apk
+```
+
+Or copy that file to the phone and open it (allow installing unknown apps).
+
+To rebuild it after changing the game:
+
+```bash
+npm run build
+npx cap sync android
+cd android && ./gradlew assembleDebug
+```
+
+The new APK lands in `android/app/build/outputs/apk/debug/`. It is a debug build signed with
+Android's default key: fine for testing, not for the Play Store. The native project is made with
+[Capacitor](https://capacitorjs.com) (`capacitor.config.ts` and `android/`), which wraps the built
+web game in a WebView.
+
+### iPhone and Android (installable web app / PWA)
+
+The built game is a PWA: it installs to the home screen and plays offline, because the code and the
+3D models are cached on first load. It needs HTTPS (the browser only allows an install over a secure
+address).
+
+1. Build and serve it: `npm run build && npm run preview`
+2. Expose it over HTTPS, for example `ngrok http 4173`, and note the `https://…` address.
+3. On the phone open that address in the browser — on iPhone it must be Safari — then
+   Share → Add to Home Screen.
+
+For a permanent install, deploy `dist/` to any static host and open that address instead. A new
+deploy refreshes on the next launch.
+
 ## Controls
 
 | Key | |

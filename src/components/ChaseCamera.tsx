@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { CAMERA, CAR } from '../config'
 import { angleBetween, clamp, damp } from '../game/math'
+import { pace } from '../game/pace'
 import { race } from '../game/race'
 import { useHud } from '../game/store'
 
@@ -17,10 +18,10 @@ export function ChaseCamera() {
   const orbit = useRef(0)
   const lastRace = useRef(-1)
 
-  useFrame((_, frameTime) => {
+  useFrame(() => {
     const { paused, raceNumber, phase } = useHud.getState()
     if (paused) return
-    const dt = Math.min(frameTime, 0.1)
+    const dt = Math.min(pace.seconds, 0.1)
     const { car } = race.player
     const newRace = lastRace.current !== raceNumber
     lastRace.current = raceNumber

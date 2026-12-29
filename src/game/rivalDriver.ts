@@ -1,9 +1,10 @@
 import { CAR, NITRO } from '../config'
-import { WHEEL_BASE, type Controls } from './car'
+import { mostSteer, WHEEL_BASE, type Controls } from './car'
 import { angleBetween, clamp, damp } from './math'
 import type { Entrant } from './race'
 import { lineOffset, lineSpeed } from './racingLine'
 import { halfWidth, headingOf, pointAt, sampleSpacing, trackLength, wrapIndex } from './track'
+import { weather } from './weather'
 
 /**
  * Decides what a computer driver does: look at a point further up the racing line, steer for it,
@@ -34,7 +35,7 @@ export function driveRival(me: Entrant, everyone: Entrant[], pace: number, dt: n
   const dz = target.z - car.z
   const angle = angleBetween(car.heading, headingOf(dx, dz))
   const wheel = Math.atan((2 * WHEEL_BASE * Math.sin(angle)) / Math.hypot(dx, dz))
-  const fullLock = CAR.steerAngle * (1 - 0.72 * clamp(speed / CAR.topSpeed, 0, 1))
+  const fullLock = mostSteer(speed, CAR.cornerGrip * weather.grip * (me.onGrass ? CAR.grassGrip : 1))
 
   // Nitro is for the straights: when the tank is well filled, and until the next corner is close.
   const straight = [40, 100, 160].every((d) => lineSpeed[wrapIndex(Math.round((me.s + d) / sampleSpacing))] > CAR.topSpeed)

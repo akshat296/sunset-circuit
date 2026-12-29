@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#D9432A</color>
+    <color name="colorPrimaryDark">#1B1230</color>
+    <color name="colorAccent">#FFB04D</color>
+    <!-- behind the game while it loads -->
+    <color name="night">#1B1230</color>
+</resources>

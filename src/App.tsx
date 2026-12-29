@@ -12,6 +12,10 @@ import { MenuScreen } from './ui/MenuScreen'
 import { PauseScreen } from './ui/PauseScreen'
 import { TouchControls } from './ui/TouchControls'
 
+declare global {
+  interface Window { pauseRace?: () => boolean }
+}
+
 export function App() {
   const phase = useHud((s) => s.phase)
   const paused = useHud((s) => s.paused)
@@ -41,6 +45,17 @@ export function App() {
     }
     document.addEventListener('visibilitychange', pause)
     return () => document.removeEventListener('visibilitychange', pause)
+  }, [])
+
+  // The back gesture in the Android app asks this, see MainActivity.java. True means that it paused a race.
+  useEffect(() => {
+    window.pauseRace = () => {
+      const { phase, paused } = useHud.getState()
+      const driving = !paused && (phase === 'racing' || phase === 'countdown')
+      if (driving) togglePause()
+      return driving
+    }
+    return () => { delete window.pauseRace }
   }, [])
 
   // Browsers keep a page silent until you click or press something.

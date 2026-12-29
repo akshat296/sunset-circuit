@@ -20,8 +20,10 @@ export const holdPedal = (pedal: Pedal, down: boolean) =>
 const isDown = (pedal: Pedal) => pressed.has(pedal) || KEYS[pedal].some((code) => pressed.has(code))
 
 export function readControls(): Controls {
+  // One thumb can't hold two buttons, so the Nitro button on a touch screen also accelerates. Keys don't.
+  const gas = isDown('gas') || pressed.has('nitro')
   return {
-    throttle: isDown('brake') ? -1 : isDown('gas') ? 1 : 0,
+    throttle: isDown('brake') ? -1 : gas ? 1 : 0,
     steer: Number(isDown('left')) - Number(isDown('right')),
     handbrake: isDown('handbrake'),
     nitro: isDown('nitro'),

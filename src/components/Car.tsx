@@ -1,7 +1,9 @@
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial } from 'three'
+import { CAR } from '../config'
 import { WHEEL_RADIUS } from '../game/car'
+import { clamp } from '../game/math'
 import { race } from '../game/race'
 import { useCarModels } from './carModel'
 import { carParts, glassMaterial, lampMaterial, trimMaterial } from './carParts'
@@ -48,8 +50,10 @@ export function Car({ index }: { index: number }) {
     root.current.rotation.y = car.heading
     body.current.rotation.x = car.roll
     body.current.rotation.z = car.pitch
+    // At speed the wheels hardly turn. Show a little more, or a corner looks as if nobody steers.
+    const shownSteer = car.steer * (1 + 2.5 * clamp(car.forwardSpeed / CAR.topSpeed, 0, 1))
     steering.current.forEach((wheel, i) => {
-      if (wheel && simple.wheels[i].steers) wheel.rotation.y = car.steer
+      if (wheel && simple.wheels[i].steers) wheel.rotation.y = shownSteer
     })
     // The front is +x, so rolling forwards is a negative turn around z.
     for (const wheel of rolling.current) if (wheel) wheel.rotation.z = -car.rolled / WHEEL_RADIUS

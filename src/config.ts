@@ -25,9 +25,11 @@ export const CAR = {
   handbrakeCornerGrip: 36,
   handbrakeSlideGrip: 1.7,
   handbrakeBraking: 9,
-  /** Largest front wheel angle, in radians, and how fast it gets there. */
+  /** Largest front wheel angle, in radians. */
   steerAngle: 0.55,
-  steerSpeed: 3.6,
+  /** How quickly the wheels follow you into a turn and back out. Less = softer, more = twitchier. */
+  steerIn: 11,
+  steerOut: 14,
   /** On the grass the top speed and grip are multiplied by these. */
   grassSpeed: 0.38,
   grassGrip: 0.6,
@@ -240,6 +242,8 @@ export const EFFECTS = {
   particles: { label: 'Particles', on: true, cost: 1 },
 }
 export type Effect = keyof typeof EFFECTS
+/** On phones and tablets these start switched off. You can switch them on under Graphics. */
+export const HEAVY_FOR_PHONES: Effect[] = ['reflections', 'mirrorRoad', 'motionBlur', 'beams']
 
 /** "changing" goes through all of them during the race. */
 export type WeatherChoice = Weather | 'changing'

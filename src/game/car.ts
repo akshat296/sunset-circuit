@@ -46,6 +46,16 @@ export const createCar = (x: number, z: number, heading: number): CarState => ({
 })
 
 /**
+ * The furthest the front wheels turn at this speed. Fast cars need little: beyond this angle the tyres
+ * can't pull the car round any harder. Keys and touch buttons are all or nothing, so without this limit
+ * a tap at speed asked for seven times too much, and the car snapped into the turn.
+ */
+export function mostSteer(speed: number, cornerGrip: number) {
+  const lock = CAR.steerAngle * (1 - 0.72 * clamp(speed / CAR.topSpeed, 0, 1))
+  return Math.min(lock, Math.atan((cornerGrip * WHEEL_BASE) / Math.max(speed, 1) ** 2))
+}
+
+/**
  * Moves one car forward by dt seconds. This is an arcade model, not a simulation:
  *  1. split the velocity into a part along the car and a part across it,
  *  2. engine and brakes change the first, the tyres kill the second,
@@ -75,14 +85,13 @@ export function stepCar(car: CarState, input: Controls, onGrass: boolean, dt: nu
   if (input.handbrake) forward = moveTowards(forward, 0, CAR.handbrakeBraking * dt)
   if (forward > topSpeed) forward = damp(forward, topSpeed, onGrass ? CAR.grassDrag : 0.8, dt)
 
-  // 2. steering: the wheels turn less the faster you go
-  const speedShare = clamp(Math.abs(forward) / CAR.topSpeed, 0, 1)
-  const wheelAngle = input.steer * CAR.steerAngle * (1 - 0.72 * speedShare)
-  car.steer = moveTowards(car.steer, wheelAngle, CAR.steerSpeed * (1 - 0.6 * speedShare) * dt)
-
+  // 2. steering: the wheels turn less the faster you go, and they get there gently
   const surface = (onGrass ? CAR.grassGrip : 1) * weatherGrip
   const cornerGrip = (input.handbrake ? CAR.handbrakeCornerGrip : CAR.cornerGrip) * surface
   const slideGrip = (input.handbrake ? CAR.handbrakeSlideGrip : CAR.slideGrip) * surface
+  const wheelAngle = input.steer * mostSteer(Math.abs(forward), cornerGrip)
+  const turningIn = Math.abs(wheelAngle) > Math.abs(car.steer) && wheelAngle * car.steer >= 0
+  car.steer = damp(car.steer, wheelAngle, turningIn ? CAR.steerIn : CAR.steerOut, dt)
   const mostTurn = cornerGrip / Math.max(Math.abs(forward), 1)
   const turn = clamp((forward * Math.tan(car.steer)) / WHEEL_BASE, -mostTurn, mostTurn)
   car.heading += turn * dt

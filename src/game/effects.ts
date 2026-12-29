@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { EFFECTS, type Effect } from '../config'
+import { EFFECTS, HEAVY_FOR_PHONES, type Effect } from '../config'
 
 /** Which graphics effects are switched on. The 3D scene reads this on every frame. */
 type Switches = Record<Effect, boolean>
@@ -9,6 +9,8 @@ export const effectNames = Object.keys(EFFECTS) as Effect[]
 
 function load(): Switches {
   const switches = Object.fromEntries(effectNames.map((name) => [name, EFFECTS[name].on])) as Switches
+  const phone = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+  if (phone) for (const name of HEAVY_FOR_PHONES) switches[name] = false
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}')
     for (const name of effectNames) if (typeof saved[name] === 'boolean') switches[name] = saved[name]

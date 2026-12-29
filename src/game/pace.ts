@@ -31,6 +31,8 @@ export const pace = {
   /** Even the lowest resolution is too much. */
   struggling: false,
   framesPerSecond: 60,
+  /** Seconds between the last two pictures. */
+  seconds: 0,
   freezes: [] as Freeze[],
 }
 
@@ -68,6 +70,20 @@ export function watchCard(gl: WebGL2RenderingContext, now: number) {
   }
   const sync = waiting.length < 4 && gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
   if (sync) waiting.push({ sync, since: now })
+}
+
+let shown: number | null = null
+/**
+ * Seconds since the last picture on the screen. The clock that three.js offers is read when the code gets
+ * its turn, a few milliseconds early or late, and at 200 km/h a millisecond is 6 centimetres of road.
+ * The browser's own time stamp for the picture doesn't wobble. measured = what to use where there is none.
+ */
+export function pictureTime(measured: number) {
+  const now = document.timeline?.currentTime
+  const before = shown
+  shown = typeof now === 'number' ? now : null
+  pace.seconds = shown === null || before === null || shown < before ? measured : (shown - before) / 1000
+  return pace.seconds
 }
 
 /** Call at the start of every frame. */

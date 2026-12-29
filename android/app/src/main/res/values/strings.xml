@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Sunset Circuit</string>
     <string name="title_activity_main">Sunset Circuit</string>
-    <string name="package_name">com.sunsetcircuit.game</string>
-    <string name="custom_url_scheme">com.sunsetcircuit.game</string>
+    <string name="package_name">app.sunsetcircuit.race</string>
+    <string name="custom_url_scheme">app.sunsetcircuit.race</string>
 </resources>

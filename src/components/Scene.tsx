@@ -3,7 +3,7 @@ import { Suspense, useLayoutEffect, useRef } from 'react'
 import { Mesh, type BufferGeometry, type Group } from 'three'
 import { CAMERA } from '../config'
 import { readControls } from '../game/input'
-import { frameStarts } from '../game/pace'
+import { frameStarts, pictureTime } from '../game/pace'
 import { advanceRace, race } from '../game/race'
 import { playSound } from '../game/sound'
 import { publishRace, useHud } from '../game/store'
@@ -79,8 +79,9 @@ function Landscape() {
 
 /** Moves the race on by one frame. It comes first in the scene, so everything else draws the new state. */
 function RaceClock() {
-  useFrame((_, frameTime) => {
+  useFrame((_, measured) => {
     frameStarts(performance.now())
+    const frameTime = pictureTime(measured)
     const { paused } = useHud.getState()
     if (paused) return playSound(true)
     advanceWeather(Math.min(frameTime, 0.1), race.phase === 'racing')

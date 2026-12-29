@@ -21,47 +21,8 @@ The game opens in your browser and reloads when you save a file.
 | `npm test` | Drives whole races in code and checks the rules |
 | `npm run build` | Type-checks and builds the game into `dist/` |
 | `npm run preview` | Plays the built version |
-
-## Install on a phone
-
-Two ways to put the game on a phone.
-
-### Android (APK)
-
-A ready-made debug build is in `apk/sunset-circuit-debug.apk`. Install it with:
-
-```bash
-adb install -r apk/sunset-circuit-debug.apk
-```
-
-Or copy that file to the phone and open it (allow installing unknown apps).
-
-To rebuild it after changing the game:
-
-```bash
-npm run build
-npx cap sync android
-cd android && ./gradlew assembleDebug
-```
-
-The new APK lands in `android/app/build/outputs/apk/debug/`. It is a debug build signed with
-Android's default key: fine for testing, not for the Play Store. The native project is made with
-[Capacitor](https://capacitorjs.com) (`capacitor.config.ts` and `android/`), which wraps the built
-web game in a WebView.
-
-### iPhone and Android (installable web app / PWA)
-
-The built game is a PWA: it installs to the home screen and plays offline, because the code and the
-3D models are cached on first load. It needs HTTPS (the browser only allows an install over a secure
-address).
-
-1. Build and serve it: `npm run build && npm run preview`
-2. Expose it over HTTPS, for example `ngrok http 4173`, and note the `https://…` address.
-3. On the phone open that address in the browser — on iPhone it must be Safari — then
-   Share → Add to Home Screen.
-
-For a permanent install, deploy `dist/` to any static host and open that address instead. A new
-deploy refreshes on the next launch.
+| `npm run android` | Builds the game, puts it into the Android app and opens Android Studio |
+| `npm run android:sync` | The same without opening Android Studio |
 
 ## Controls
 
@@ -85,6 +46,29 @@ Phones and tablets get buttons on the screen.
 There are five levels. Finishing one, in any mode and any place, opens the next. The mode sets the laps and how
 fast the rivals are: easy 1 lap, medium 2, hard 3. The browser remembers your progress.
 
+## The Android app
+
+The folder `android/` is an Android app that shows this game. [Capacitor](https://capacitorjs.com) 8 connects the two.
+It needs Android Studio 2025.2.1 or newer, and runs on Android 7 and up.
+
+1. Install [Android Studio](https://developer.android.com/studio) and open it once, so that it can fetch the Android tools.
+2. Run `yarn` and then `yarn android`. Wait until Android Studio has finished loading the project.
+   If it offers to upgrade the Android Gradle plugin, say no: this version fits.
+3. On the phone, open Settings, About phone, and tap Build number seven times. Then switch on USB debugging under Developer options.
+4. Connect the phone by USB and allow the computer on the phone's screen.
+5. Pick the phone at the top of Android Studio and press the green Run button.
+
+The game stays on the phone. For a file that you can send, choose Build, then the item that builds an APK. It ends up
+in `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+After you change the game, run `yarn android` again and press Run. The app doesn't follow your changes by itself.
+
+- **Name and id:** the id `app.sunsetcircuit.race` can change until the app is in a store. It is in `capacitor.config.ts`,
+  in `android/app/build.gradle` (twice), in `strings.xml` (twice) and in the folder and first line of `MainActivity.java`.
+- **Window:** `MainActivity.java` hides the bars, keeps the screen on and lets the back gesture pause a race.
+  `AndroidManifest.xml` holds the app sideways.
+- **Graphics:** phones start with the heaviest effects off, see `HEAVY_FOR_PHONES` in `src/config.ts`.
+
 ## Change it
 
 Start with `src/config.ts`. It holds the speed, grip, laps, rivals, camera and the shape of the circuit.
@@ -92,6 +76,7 @@ Start with `src/config.ts`. It holds the speed, grip, laps, rivals, camera and t
 Things to try first:
 
 - `CAR.slideGrip`: 7 now. At 3 the car drifts.
+- `CAR.steerIn` and `CAR.steerOut`: how quickly the car goes into a turn and comes out of it. Less is softer.
 - `WEATHERS`: change a colour or the grip, or copy an entry to add a weather. The menu picks it up by itself.
 - `EFFECTS`: set `on` to choose which effects start switched on.
 - `NITRO`: how fast it makes you, how quickly the tank fills and how long it lasts.

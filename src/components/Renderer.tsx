@@ -8,6 +8,7 @@ import { CAR } from '../config'
 import { useEffects } from '../game/effects'
 import { clamp } from '../game/math'
 import { frameEnds, pace, watchCard } from '../game/pace'
+import { mostSteer } from '../game/car'
 import { race } from '../game/race'
 import { useHud } from '../game/store'
 import { weather } from '../game/weather'
@@ -81,7 +82,9 @@ export function Renderer() {
     const { car } = race.player
     const speed = clamp((car.forwardSpeed - 14) / (CAR.topSpeed - 14), 0, 1) * (1 + 0.5 * car.boost)
     const blurring = on.motionBlur && phase === 'racing' && !paused && speed > 0.02
-    tools.blur.draw(gl, scene, camera, blurring ? speed ** 1.4 : 0, blurring ? car.steer * speed : 0, resolution)
+    // Sideways smear in a turn, by how much of the possible turn it is.
+    const sweep = (car.steer / mostSteer(Math.abs(car.forwardSpeed), CAR.cornerGrip)) * 0.13 * speed
+    tools.blur.draw(gl, scene, camera, blurring ? speed ** 1.4 : 0, blurring ? sweep : 0, resolution)
 
     if (pace.struggling !== useHud.getState().slow) useHud.setState({ slow: pace.struggling })
     watchCard(gl.getContext() as WebGL2RenderingContext, performance.now())

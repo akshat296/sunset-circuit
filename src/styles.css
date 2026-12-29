@@ -82,7 +82,7 @@ button:focus-visible {
   align-items: flex-start;
   justify-content: safe center;
   gap: 18px;
-  padding: 32px clamp(20px, 6vw, 88px);
+  padding: 32px max(clamp(20px, 6vw, 88px), env(safe-area-inset-right)) 32px max(clamp(20px, 6vw, 88px), env(safe-area-inset-left));
   overflow-y: auto;
   background: linear-gradient(90deg, rgb(var(--night) / 0.88), rgb(var(--night) / 0.66) 38%, transparent 78%);
 }
@@ -320,7 +320,8 @@ tr.you td {
 
 .hud {
   position: fixed;
-  inset: 0;
+  /* clear of a phone's camera hole and round corners */
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   pointer-events: none;
   font-variant-numeric: tabular-nums;
 }
@@ -548,7 +549,7 @@ tr.you td {
   }
   .touch {
     position: fixed;
-    inset: auto 0 0;
+    inset: auto env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     display: flex;
     justify-content: space-between;
     padding: 0 16px 22px;
@@ -561,7 +562,15 @@ tr.you td {
   .touch div:last-child {
     flex-wrap: wrap;
     justify-content: flex-end;
+    gap: 24px 12px;
     width: 164px;
+  }
+  /* Above Brake and not above Go, so that a thumb on one doesn't touch the other. */
+  .touch [data-pedal='nitro'] {
+    margin-right: 88px;
+  }
+  .touch .down {
+    background: var(--red);
   }
   .touch div:first-child {
     align-self: flex-end;
@@ -651,3 +660,74 @@ tr.you td {
   }
 }
 
+
+/* A phone held sideways, as in the Android app. There is little height, so the speed goes to the top
+   and all the buttons stand in one row at the bottom, with Nitro furthest from Go. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  .position,
+  .times,
+  .dials {
+    top: 10px;
+    padding: 10px 14px;
+  }
+  .place {
+    font-size: 44px;
+  }
+  .lap {
+    margin-top: 6px;
+  }
+  .times {
+    width: 196px;
+  }
+  .times dl {
+    margin-top: 4px;
+  }
+  .pause {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    margin: 0;
+  }
+  .dials {
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    display: flex;
+    gap: 14px;
+    width: 218px;
+    transform: translateX(-50%);
+  }
+  .dials > div {
+    flex: 1;
+  }
+  .nitro {
+    margin-bottom: 0;
+  }
+  .nitro p {
+    font-size: 22px;
+    line-height: 29px;
+  }
+  .nitro .bar {
+    height: 8px;
+  }
+  .speed p {
+    font-size: 34px;
+  }
+  .map {
+    top: 134px;
+    width: 108px;
+  }
+  .message[data-kind='count'] {
+    font-size: 92px;
+  }
+  .touch div:last-child {
+    flex-wrap: nowrap;
+    width: auto;
+  }
+  .touch [data-pedal='nitro'] {
+    margin-right: 28px;
+  }
+  .levels {
+    grid-template-columns: repeat(5, minmax(0, 176px));
+  }
+}

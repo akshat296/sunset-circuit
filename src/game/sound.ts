@@ -259,5 +259,9 @@ export function playSound(paused: boolean) {
 }
 /** Silence, for when the page is hidden: then no more frames come that could turn it down. */
 export function hushSound() {
-  if (playing) playing.master.setTargetAtTime(0, playing.audio.currentTime, 0.05)
+  if (!playing) return
+  playing.master.setTargetAtTime(0, playing.audio.currentTime, 0.05)
+  // Then switch it off, so that it uses no battery either. The next tap or key wakes it.
+  const audio = playing.audio as AudioContext
+  setTimeout(() => { if (document.hidden) void audio.suspend().catch(() => {}) }, 250)
 }

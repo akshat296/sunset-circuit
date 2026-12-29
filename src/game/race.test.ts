@@ -37,6 +37,20 @@ describe('car', () => {
     expect(car.z).toBeLessThan(0) // facing +x, left is -z
   })
 
+  it('turns in gradually at speed, and straightens out soon after you let go', () => {
+    const car = createCar(0, 0, 0)
+    car.vx = CAR.topSpeed * 0.8
+    const turns = Array.from({ length: 60 }, (_, frame) => {
+      const before = car.heading
+      for (let i = 0; i < 2; i++) stepCar(car, { ...nothing, throttle: 0.4, steer: frame < 30 ? 1 : 0 }, false, 1 / 120)
+      return (car.heading - before) / FRAME
+    })
+    const most = Math.max(...turns)
+    turns.forEach((turn, i) => expect(Math.abs(turn - (turns[i - 1] ?? 0))).toBeLessThan(most * 0.25))
+    expect(turns[14]).toBeGreaterThan(most * 0.85)
+    expect(turns[44]).toBeLessThan(most * 0.15)
+  })
+
   it('never goes faster than its top speed, and is slower on grass', () => {
     const road = createCar(0, 0, 0)
     const grass = createCar(0, 0, 0)

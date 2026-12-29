@@ -22,6 +22,47 @@ The game opens in your browser and reloads when you save a file.
 | `npm run build` | Type-checks and builds the game into `dist/` |
 | `npm run preview` | Plays the built version |
 
+## Install on a phone
+
+Two ways to put the game on a phone.
+
+### Android (APK)
+
+Build an installable Android app with [Capacitor](https://capacitorjs.com), which wraps the built
+web game in a WebView. You need a JDK and the Android SDK. Then, once:
+
+```bash
+npm install @capacitor/core @capacitor/android
+npm install -D @capacitor/cli
+npx cap init "Sunset Circuit" com.sunsetcircuit.game --web-dir dist
+npx cap add android
+```
+
+And to build the APK (repeat after changing the game):
+
+```bash
+npm run build
+npx cap sync android
+cd android && ./gradlew assembleDebug
+```
+
+The APK lands in `android/app/build/outputs/apk/debug/`. Install it with
+`adb install -r <that file>`, or copy it to the phone and open it (allow installing unknown apps).
+It is a debug build signed with Android's default key: fine for testing, not for the Play Store.
+
+### iPhone and Android (installable web app / PWA)
+
+With [`vite-plugin-pwa`](https://vite-pwa-org.netlify.app) the built game installs to the home
+screen and plays offline, because the code and the 3D models are cached on first load. It needs
+HTTPS (the browser only allows an install over a secure address).
+
+1. Build and serve it: `npm run build && npm run preview`
+2. Expose it over HTTPS, for example `ngrok http 4173`, and note the `https://…` address.
+3. On the phone open that address in the browser — on iPhone it must be Safari — then
+   Share → Add to Home Screen.
+
+For a permanent install, deploy `dist/` to any static host and open that address instead.
+
 ## Controls
 
 | Key | |
